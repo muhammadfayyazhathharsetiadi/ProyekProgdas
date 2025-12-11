@@ -1,0 +1,224 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <iomanip>
+using namespace std;
+
+// ===============================
+// Class Patient
+// ===============================
+class Patient {
+private:
+    string name;
+    int age;
+    float height; // in cm
+    float weight; // in kg
+    float bmi;
+    string status;
+
+public:
+    // Constructor
+    Patient(string n = "", int a = 0, float h = 0, float w = 0)
+        : name(n), age(a), height(h), weight(w) 
+    {
+        calculateBMI();
+    }
+    // Hitung BMI
+    void calculateBMI() {
+        if (height <= 0) {
+            bmi = 0;
+            status = "Invalid";
+            return;
+        }
+
+        float h_m = height / 100.0;
+        bmi = weight / (h_m * h_m);
+
+        if (bmi < 18.5) status = "Underweight";
+        else if (bmi < 25) status = "Normal";
+        else if (bmi < 30) status = "Overweight";
+        else status = "Obese";
+    }
+    // Getters
+    string getName() { return name; }
+    int getAge() { return age; }
+    float getHeight() { return height; }
+    float getWeight() { return weight; }
+    float getBMI() { return bmi; }
+    string getStatus() { return status; }
+    // Setters
+    void setName(string n) { name = n; }
+    void setAge(int a) { age = a; }
+    void setHeight(float h) { height = h; calculateBMI(); }
+    void setWeight(float w) { weight = w; calculateBMI(); }
+};
+
+// ===============================
+// Class HealthTracker
+// ===============================
+class HealthTracker {
+private:
+    vector<Patient> patients;
+
+public:
+    // Tambah pasien
+    void addPatient() {
+        string n;
+        int a;
+        float h, w;
+
+        cout << "Masukkan nama: ";
+        cin >> n;
+        cout << "Masukkan umur: ";
+        cin >> a;
+        cout << "Masukkan tinggi (cm): ";
+        cin >> h;
+        cout << "Masukkan berat (kg): ";
+        cin >> w;
+
+        patients.push_back(Patient(n, a, h, w));
+        cout << "Pasien berhasil ditambahkan!\n";
+    }
+
+    // Edit data pasien
+    void editPatient() {
+        string target;
+        cout << "Masukkan nama pasien yang ingin diedit: ";
+        cin >> target;
+
+        for (auto &p : patients) {
+            if (p.getName() == target) {
+                string n;
+                int a;
+                float h, w;
+
+                cout << "Nama baru: ";
+                cin >> n;
+                cout << "Umur baru: ";
+                cin >> a;
+                cout << "Tinggi baru (cm): ";
+                cin >> h;
+                cout << "Berat baru (kg): ";
+                cin >> w;
+
+                p.setName(n);
+                p.setAge(a);
+                p.setHeight(h);
+                p.setWeight(w);
+
+                cout << "Data pasien berhasil diperbarui!\n";
+                return;
+            }
+        }
+
+        cout << "Pasien tidak ditemukan!\n";
+    }
+
+    // Hapus pasien
+    void deletePatient() {
+        string target;
+        cout << "Masukkan nama pasien yang ingin dihapus: ";
+        cin >> target;
+
+        for (int i = 0; i < patients.size(); i++) {
+            if (patients[i].getName() == target) {
+                patients.erase(patients.begin() + i);
+                cout << "Pasien berhasil dihapus!\n";
+                return;
+            }
+        }
+
+        cout << "Pasien tidak ditemukan!\n";
+    }
+
+    // Tampilkan semua pasien
+    void showPatients() {
+        if (patients.empty()) {
+            cout << "Tidak ada data pasien.\n";
+            return;
+        }
+
+        cout << "\n=== DATA PASIEN ===\n";
+        for (auto &p : patients) {
+            cout << "Nama   : " << p.getName() << endl;
+            cout << "Umur   : " << p.getAge() << " tahun\n";
+            cout << "Tinggi : " << p.getHeight() << " cm\n";
+            cout << "Berat  : " << p.getWeight() << " kg\n";
+            cout << fixed << setprecision(2);
+            cout << "BMI    : " << p.getBMI() << endl;
+            cout << "Status : " << p.getStatus() << endl;
+            cout << "-----------------------------\n";
+        }
+    }
+
+    // Load data dari file
+    void loadFromFile() {
+        ifstream file("input.txt");
+        if (!file.is_open()) {
+            cout << "Gagal membuka input.txt\n";
+            return;
+        }
+
+        patients.clear();
+        string n;
+        int a;
+        float h, w;
+
+        while (file >> n >> a >> h >> w) {
+            patients.push_back(Patient(n, a, h, w));
+        }
+
+        cout << "Data berhasil dimuat dari input.txt!\n";
+        file.close();
+    }
+
+    // Save data ke file
+    void saveToFile() {
+        ofstream file("output.txt");
+
+        for (auto &p : patients) {
+            file << p.getName() << " "
+                 << p.getAge() << " "
+                 << p.getHeight() << " "
+                 << p.getWeight() << endl;
+        }
+
+        cout << "Data berhasil disimpan ke output.txt!\n";
+        file.close();
+    }
+};
+
+// ===============================
+// Main Program
+// ===============================
+int main() {
+    HealthTracker ht;
+    int choice;
+
+    do {
+        cout << "\n=== MENU HEALTH TRACKER ===\n";
+        cout << "1. Tambah pasien\n";
+        cout << "2. Edit pasien\n";
+        cout << "3. Hapus pasien\n";
+        cout << "4. Tampilkan data pasien\n";
+        cout << "5. Load dari file\n";
+        cout << "6. Save ke file\n";
+        cout << "0. Keluar\n";
+        cout << "Pilih menu: ";
+        cin >> choice;
+
+        switch (choice) {
+        case 1: ht.addPatient(); break;
+        case 2: ht.editPatient(); break;
+        case 3: ht.deletePatient(); break;
+        case 4: ht.showPatients(); break;
+        case 5: ht.loadFromFile(); break;
+        case 6: ht.saveToFile(); break;
+        case 0: cout << "Keluar...\n"; break;
+        default: cout << "Menu tidak valid!\n"; break;
+        }
+
+    } while (choice != 0);
+
+    return 0;
+}
